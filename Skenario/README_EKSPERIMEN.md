@@ -2,6 +2,8 @@
 
 Dokumentasi lengkap 11 skenario eksperimen untuk mendapatkan hyperparameter terbaik pada Neural Network untuk prediksi Risk Level.
 
+> **Catatan**: Semua skenario menggunakan metode **Early Stopping** (patience=10, max epoch=200) untuk mencegah overfitting secara otomatis.
+
 ---
 
 ## 📋 Ringkasan Skenario
@@ -103,29 +105,31 @@ Dokumentasi lengkap 11 skenario eksperimen untuk mendapatkan hyperparameter terb
 
 ---
 
-### 🎯 Eksperimen 08: High Dropout (Aggressive Regularization)
+### 📊 Eksperimen 08: With SMOTE (Data Oversampling Aktif)
 
-**File**: `Eksperimen_08_High_Dropout.ipynb`
+**File**: `Eksperimen_08_With_SMOTE.ipynb`
 
 - **Learning Rate**: 0.001
 - **Batch Size**: 32
-- **Epochs**: 50
-- **Dropout**: 0.5, 0.4 (Agresif)
-- **Tujuan**: Mengurangi overfitting secara maksimal
-- **Deskripsi**: Dropout lebih tinggi → lebih banyak neuron yang di-drop → regularization lebih kuat
+- **Epochs**: Max 200 (Early Stopping, patience=10)
+- **Dropout**: 0.3, 0.2
+- **SMOTE**: **Diaktifkan** — data diresample hingga kelas seimbang
+- **Tujuan**: Melihat dampak SMOTE terhadap kemampuan generalisasi model
+- **Deskripsi**: SMOTE men-generate sampel sintetis pada kelas minoritas sehingga distribusi kelas menjadi seimbang sebelum training. Hasilnya dibandingkan dengan Eksperimen 09 (tanpa SMOTE)
 
 ---
 
-### 🎲 Eksperimen 09: Low Dropout (Minimal Regularization)
+### 🚫 Eksperimen 09: Without SMOTE (Data Asli — No Oversampling)
 
-**File**: `Eksperimen_09_Low_Dropout.ipynb`
+**File**: `Eksperimen_09_No_SMOTE.ipynb`
 
 - **Learning Rate**: 0.001
 - **Batch Size**: 32
-- **Epochs**: 50
-- **Dropout**: 0.1, 0.05 (Minimal)
-- **Tujuan**: Model dapat menggunakan lebih banyak neurons
-- **Deskripsi**: Dropout minimal → hampir semua neuron aktif → model bisa lebih kompleks
+- **Epochs**: Max 200 (Early Stopping, patience=10)
+- **Dropout**: 0.3, 0.2
+- **SMOTE**: **TIDAK diaktifkan** — data asli dengan class imbalance
+- **Tujuan**: Baseline tanpa resampling untuk dibandingkan dengan Eksperimen 08
+- **Deskripsi**: Model dilatih langsung dengan distribusi kelas asli (imbalanced). Menunjukkan seberapa besar pengaruh class imbalance terhadap performa, terutama pada kelas minoritas
 
 ---
 
@@ -163,19 +167,19 @@ Dokumentasi lengkap 11 skenario eksperimen untuk mendapatkan hyperparameter terb
 
 ## 📊 Matrik Perbandingan Hyperparameter
 
-| Eksperimen         | LR         | Batch | Test Split | Dropout1 | Dropout2 | Layers | Fokus                 |
-| ------------------ | ---------- | ----- | ---------- | -------- | -------- | ------ | --------------------- |
-| 01 Baseline        | 0.001      | 32    | 0.2        | 0.3      | 0.2      | 3      | Standard              |
-| 02 High LR         | **0.01**   | 32    | 0.2        | 0.3      | 0.2      | 3      | Konvergensi Cepat     |
-| 03 Low LR          | **0.0001** | 32    | 0.2        | 0.3      | 0.2      | 3      | Stabilitas            |
-| 04 Convergence     | 0.001      | 32    | 0.2        | 0.3      | 0.2      | 3      | Auto-Stop (Optimal)   |
-| 05 Shallow Network | 0.001      | 32    | 0.2        | 0.3      | -        | **1**  | Simplicity            |
-| 06 Split 0.1       | 0.001      | 32    | **0.1**    | 0.3      | 0.2      | 3      | Max Train Data        |
-| 07 Split 0.3       | 0.001      | 32    | **0.3**    | 0.3      | 0.2      | 3      | Robust Validation     |
-| 08 High Dropout    | 0.001      | 32    | 0.2        | **0.5**  | **0.4**  | 3      | Anti-Overfitting      |
-| 09 Low Dropout     | 0.001      | 32    | 0.2        | **0.1**  | **0.05** | 3      | Kompleksitas          |
-| 10 Deeper Network  | 0.0005     | 32    | 0.2        | 0.2      | 0.15     | **5**  | Hierarchical Features |
-| 11 Medium Network  | 0.001      | 32    | 0.2        | 0.25     | 0.15     | **2**  | Balanced Architecture |
+| Eksperimen         | LR         | Batch | Test Split | Dropout1 | Dropout2 | Layers | SMOTE        | EarlyStopping          | Fokus                         |
+| ------------------ | ---------- | ----- | ---------- | -------- | -------- | ------ | ------------ | ---------------------- | ----------------------------- |
+| 01 Baseline        | 0.001      | 32    | 0.2        | 0.3      | 0.2      | 3      | ✅ Ya        | ✅ patience=10          | Standard                      |
+| 02 High LR         | **0.01**   | 32    | 0.2        | 0.3      | 0.2      | 3      | ✅ Ya        | ✅ patience=10          | Konvergensi Cepat             |
+| 03 Low LR          | **0.0001** | 32    | 0.2        | 0.3      | 0.2      | 3      | ✅ Ya        | ✅ patience=10          | Stabilitas                    |
+| 04 Convergence     | 0.001      | 32    | 0.2        | 0.3      | 0.2      | 3      | ✅ Ya        | ✅ patience=10          | Auto-Stop (Optimal)           |
+| 05 Shallow Network | 0.001      | 32    | 0.2        | 0.3      | -        | **1**  | ✅ Ya        | ✅ patience=10          | Simplicity                    |
+| 06 Split 0.1       | 0.001      | 32    | **0.1**    | 0.3      | 0.2      | 3      | ✅ Ya        | ✅ patience=10          | Max Train Data                |
+| 07 Split 0.3       | 0.001      | 32    | **0.3**    | 0.3      | 0.2      | 3      | ✅ Ya        | ✅ patience=10          | Robust Validation             |
+| **08 With SMOTE**  | 0.001      | 32    | 0.2        | 0.3      | 0.2      | 3      | **✅ Aktif** | ✅ patience=10          | **Dampak SMOTE**              |
+| **09 No SMOTE**    | 0.001      | 32    | 0.2        | 0.3      | 0.2      | 3      | **❌ Tidak** | ✅ patience=10          | **Class Imbalance (Asli)**    |
+| 10 Deeper Network  | 0.0005     | 32    | 0.2        | 0.2      | 0.15     | **5**  | ✅ Ya        | ✅ patience=10          | Hierarchical Features         |
+| 11 Medium Network  | 0.001      | 32    | 0.2        | 0.25     | 0.15     | **2**  | ✅ Ya        | ✅ patience=10          | Balanced Architecture         |
 
 ---
 
@@ -236,16 +240,18 @@ Setiap eksperimen akan menghasilkan:
 - Lihat dampak train-test ratio terhadap generalization
 - Pilih split yang memberikan validation performance terbaik
 
-### Fase 4: Regularization Fine-tuning (Exp 09, 08)
+### Fase 4: Evaluasi Data Resampling — SMOTE vs No SMOTE (Exp 08, 09)
 
-- Setelah menemukan LR dan architecture optimal, test regularization
-- Exp 09 untuk model yang underfitting
-- Exp 08 untuk model yang overfitting
+- Jalankan Exp 08 (With SMOTE) dan Exp 09 (No SMOTE) untuk melihat dampak class imbalance
+- Bandingkan Classification Report per kelas, terutama kelas minoritas
+- Perhatikan apakah Recall dan F1-Score kelas minoritas naik signifikan dengan SMOTE
+- SMOTE biasanya meningkatkan performa pada dataset imbalanced
 
 ### Fase 5: Konvergensi Optimal (Exp 04)
 
-- Gunakan early stopping untuk training yang lebih efficient
-- Bandingkan dengan fixed epochs untuk melihat improvement
+- Semua eksperimen menggunakan Early Stopping (patience=10)
+- Exp 04 secara khusus mengeksplor perilaku konvergensi dengan max epoch lebih besar
+- Bandingkan epoch berhenti antar skenario untuk memahami kompleksitas tiap konfigurasi
 
 ---
 
@@ -260,7 +266,9 @@ Setiap eksperimen akan menghasilkan:
 
 ## 📝 Catatan Penting
 
-- Semua eksperimen menggunakan dataset yang sama dengan SMOTE resampling untuk mengatasi class imbalance
-- Data preprocessing konsisten: imputation → encoding → scaling → SMOTE
+- **Early Stopping**: Semua 11 skenario menggunakan early stopping (patience=10, max 200 epoch) untuk efisiensi training dan mencegah overfitting
+- **SMOTE**: Eksperimen 01–07, 10, 11 menggunakan SMOTE. Eksperimen 08 & 09 dirancang khusus untuk membandingkan *with* vs *without* SMOTE
+- Data preprocessing konsisten di semua skenario: imputation → encoding → scaling → (SMOTE jika aktif)
 - Setiap notebook independen dan dapat dijalankan dalam urutan apapun
 - Untuk hasil terbaik, jalankan setiap eksperimen dan bandingkan metrics secara sistematis
+- **Perbandingan kunci**: Exp 08 vs 09 → dampak SMOTE; Exp 05/11/01/10 → dampak kedalaman arsitektur; Exp 02/03 → dampak learning rate
